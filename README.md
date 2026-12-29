@@ -21,6 +21,7 @@ npm run dev
 
 ## Etapas
 B02 banco, B03 auth/RLS, B04 eventos, B05 versionamento, B06 publicação/API, B07 Oracle.
-Migrations em `supabase/migrations/`, Edge Functions em `supabase/functions/`.
+Estrutura completa do banco (exportada do Supabase em 29/12/2026) em `supabase/schema/pointbot-schema.sql`; Edge Functions em `supabase/functions/`.
+Código do bot: ainda só na VM; passos para copiar em `docs/copiar-bot-da-vm.md`.
 
 Nunca commitar senha, `.env` ou `service_role`.
