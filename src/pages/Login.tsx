@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { version } from '../../package.json'
 
 export default function Login() {
   const { session, loading, signIn } = useAuth()
@@ -56,7 +57,7 @@ export default function Login() {
         <button disabled={busy} className="w-full rounded-xl bg-brand py-3 font-bold transition-colors hover:bg-brand-soft disabled:opacity-60">
           {busy ? 'Entrando...' : 'Entrar'}
         </button>
-        <p className="text-center text-xs text-muted">Acesso restrito a administradores autorizados.<br />Desenvolvido por <b className="text-white">efcsys</b></p>
+        <p className="text-center text-xs text-muted">Acesso restrito a administradores autorizados.<br />Desenvolvido por <b className="text-white">efcsys</b><br /><span className="text-[10px]">v{version}</span></p>
       </form>
     </div>
   )

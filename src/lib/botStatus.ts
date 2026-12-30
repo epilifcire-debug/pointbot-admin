@@ -17,8 +17,8 @@ export const STALE_SECONDS = 180
 export type BotView = { tone: 'ok' | 'bad' | 'off'; label: string; hint: string; age: number | null; outdated: boolean }
 
 const HINT: Record<string, string> = {
-  logged_out: 'A sessão do WhatsApp foi encerrada. É preciso ler o QR Code de novo no servidor.',
-  waiting_qr: 'O bot está aguardando a leitura do QR Code no servidor.',
+  logged_out: 'A sessão do WhatsApp foi encerrada. É preciso ler o QR Code de novo em Configurações > WhatsApp.',
+  waiting_qr: 'O bot está aguardando a leitura do QR Code em Configurações > WhatsApp.',
   reconnecting: 'O bot perdeu a conexão e está tentando reconectar.',
   connecting: 'O bot está iniciando a conexão com o WhatsApp.',
   disconnecting: 'O bot está encerrando a conexão.',

@@ -3,6 +3,7 @@ import { CalendarDays, Clock3, LayoutDashboard, LogOut, MessageSquare, Settings,
 import { useAuth } from '../auth/AuthContext'
 import PublishBar from './PublishBar'
 import BotStatus from './BotStatus'
+import { version } from '../../package.json'
 
 const items = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -41,7 +42,7 @@ export default function Layout() {
           <div className="truncate px-1 text-sm font-semibold">{name}</div>
           <div className="px-1 text-xs text-muted">{profile?.role === 'ADMIN_MASTER' ? 'Administrador Master' : 'Administrador'}</div>
           <button onClick={signOut} className="mt-2 flex items-center gap-2 px-1 text-sm text-muted hover:text-white"><LogOut size={16} />Sair</button>
-          <div className="mt-4 px-1 text-xs text-muted">by: <b className="text-white">efcsys</b></div>
+          <div className="mt-4 px-1 text-xs text-muted">by: <b className="text-white">efcsys</b><div className="mt-0.5 text-[10px]">v{version}</div></div>
         </div>
       </aside>
 

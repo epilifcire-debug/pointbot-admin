@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { supabase } from '../lib/supabase'
 import { botStatusView, sinceText, type BotStatusData } from '../lib/botStatus'
 
@@ -11,6 +13,7 @@ export default function BotStatus({ align = 'left' }: { align?: 'left' | 'right'
   const [fetchedAt, setFetchedAt] = useState(0)
   const [, tick] = useState(0)
   const [open, setOpen] = useState(false)
+  const { profile } = useAuth()
   const box = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
@@ -63,6 +66,9 @@ export default function BotStatus({ align = 'left' }: { align?: 'left' | 'right'
           )}
           {data && !failed && v.outdated && <p className="pt-2 text-sun">O bot ainda não carregou a versão publicada (leva até 3 minutos).</p>}
           {data && !failed && data.degraded && <p className="pt-2 text-sun">O bot está usando os dados em cache (falha ao consultar a API).</p>}
+          {v.tone === 'bad' && profile?.role === 'ADMIN_MASTER' && (
+            <Link to="/configuracoes?aba=whatsapp" onClick={() => setOpen(false)} className="mt-2 mr-4 inline-block font-semibold text-mint">Conectar WhatsApp</Link>
+          )}
           <button type="button" onClick={() => void load()} className="mt-2 font-semibold text-brand-soft">Atualizar agora</button>
         </div>
       )}

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { AttendanceForm, SupportForm } from '../components/BotSettings'
+import WhatsAppQr from '../components/WhatsAppQr'
 
 type Row = { user_id: string; name: string; email: string; role: 'ADMIN_MASTER' | 'ADMIN'; active: boolean; can_publish: boolean }
 
@@ -88,11 +90,12 @@ function Administradores() {
   )
 }
 
-const TABS = [['admins', 'Administradores'], ['atendimento', 'Atendimento'], ['suporte', 'Suporte Compras Online']] as const
+const TABS = [['admins', 'Administradores'], ['atendimento', 'Atendimento'], ['suporte', 'Suporte Compras Online'], ['whatsapp', 'WhatsApp']] as const
 
 export default function Configuracoes() {
   const { profile } = useAuth()
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('admins')
+  const [params, setParams] = useSearchParams()
+  const tab = TABS.find(([k]) => k === params.get('aba'))?.[0] ?? 'admins'
   if (profile?.role !== 'ADMIN_MASTER') return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-extrabold">Configurações</h1>
@@ -105,13 +108,14 @@ export default function Configuracoes() {
       <p className="mb-4 text-sm text-muted">Somente o administrador Master vê esta área.</p>
       <div className="mb-5 flex gap-2 overflow-x-auto" role="tablist">
         {TABS.map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setParams({ aba: k }, { replace: true })}
             className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? 'bg-brand text-white' : 'bg-surface text-muted hover:text-white'}`}>{l}</button>
         ))}
       </div>
       {tab === 'admins' && <Administradores />}
       {tab === 'atendimento' && <AttendanceForm />}
       {tab === 'suporte' && <SupportForm />}
+      {tab === 'whatsapp' && <WhatsAppQr />}
     </div>
   )
 }
