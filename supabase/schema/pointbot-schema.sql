@@ -79,7 +79,9 @@ CREATE TABLE public.bot_status (
   last_connection timestamp with time zone,
   last_disconnect timestamp with time zone,
   last_seen timestamp with time zone,
-  updated_at timestamp with time zone DEFAULT now() NOT NULL
+  updated_at timestamp with time zone DEFAULT now() NOT NULL,
+  qr_code text,
+  qr_at timestamp with time zone
 );
 
 CREATE TABLE public.event_areas (
@@ -708,7 +710,7 @@ CREATE OR REPLACE FUNCTION public.bot_report_status(p jsonb)
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare v_status text; v_phone text;
+declare v_status text; v_phone text; v_qr text;
 begin
   if p is null or jsonb_typeof(p) <> 'object' then raise exception 'Status inválido.'; end if;
   v_status := coalesce(p->>'whatsapp_status', 'unknown');
@@ -716,6 +718,7 @@ begin
                       'disconnected', 'disconnecting', 'error') then v_status := 'unknown'; end if;
   v_phone := p->>'phone';
   if v_phone is null or v_phone !~ '^[0-9]{2,6}•{2,8}[0-9]{2,4}$' then v_phone := null; end if;   -- só aceita mascarado
+  if v_status = 'waiting_qr' and length(p->>'qr') between 20 and 600 then v_qr := p->>'qr'; end if;   -- fora de waiting_qr, apaga o QR
 
   update public.bot_status set
     whatsapp_status = v_status,
@@ -726,6 +729,8 @@ begin
     uptime_seconds = case when p->>'uptime_seconds' ~ '^[0-9]{1,9}$' then (p->>'uptime_seconds')::int end,
     last_connection = public._bot_ts(p->>'last_connection'),
     last_disconnect = public._bot_ts(p->>'last_disconnect'),
+    qr_at = case when v_qr is null then null when v_qr = qr_code then qr_at else now() end,   -- reenvio do mesmo QR não renova a validade
+    qr_code = v_qr,
     last_seen = now(),
     updated_at = now()
   where singleton;
@@ -945,6 +950,18 @@ AS $function$
 begin
   if new.type <> old.type then raise exception 'O tipo do evento não pode ser alterado.'; end if;
   return new;
+end $function$
+;
+-- O QR conecta o WhatsApp da empresa: só o Master ativo lê, e só enquanto vale (60 s).
+CREATE OR REPLACE FUNCTION public.get_bot_qr()
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  if not public.is_master() then raise exception 'Sem permissão.'; end if;
+  return (select s.qr_code from public.bot_status s where s.singleton and s.qr_at > now() - interval '60 seconds');
 end $function$
 ;
 CREATE OR REPLACE FUNCTION public.get_bot_status()
@@ -2100,6 +2117,7 @@ REVOKE ALL ON FUNCTION event_is_eligible(uuid,date) FROM PUBLIC, anon, authentic
 REVOKE ALL ON FUNCTION event_next_valid_date(uuid,date) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION event_versions_immutable() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION events_type_immutable() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION get_bot_qr() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION get_bot_status() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION is_admin() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION is_master() FROM PUBLIC, anon, authenticated;
@@ -2174,6 +2192,8 @@ GRANT EXECUTE ON FUNCTION events_type_immutable() TO PUBLIC;
 GRANT EXECUTE ON FUNCTION events_type_immutable() TO anon;
 GRANT EXECUTE ON FUNCTION events_type_immutable() TO authenticated;
 GRANT EXECUTE ON FUNCTION events_type_immutable() TO service_role;
+GRANT EXECUTE ON FUNCTION get_bot_qr() TO authenticated;
+GRANT EXECUTE ON FUNCTION get_bot_qr() TO service_role;
 GRANT EXECUTE ON FUNCTION get_bot_status() TO authenticated;
 GRANT EXECUTE ON FUNCTION get_bot_status() TO service_role;
 GRANT EXECUTE ON FUNCTION is_admin() TO authenticated;

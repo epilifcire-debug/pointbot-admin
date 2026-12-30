@@ -27,7 +27,7 @@ export function safeEqual(a: string, b: string) {
 }
 
 // Só estes campos do sinal de vida seguem para o banco (o resto é descartado).
-const STATUS_FIELDS = ['whatsapp_status', 'phone', 'published_version', 'degraded', 'uptime_seconds', 'last_connection', 'last_disconnect']
+const STATUS_FIELDS = ['whatsapp_status', 'phone', 'published_version', 'degraded', 'uptime_seconds', 'last_connection', 'last_disconnect', 'qr']
 const MAX_STATUS_BYTES = 2048
 
 async function reportStatus(req: Request, deps: Deps): Promise<Response> {
@@ -39,7 +39,7 @@ async function reportStatus(req: Request, deps: Deps): Promise<Response> {
   const p: Record<string, unknown> = {}
   for (const k of STATUS_FIELDS) {
     const v = body[k]
-    if (typeof v === 'string' ? v.length <= 60 : typeof v === 'number' || typeof v === 'boolean') p[k] = v
+    if (typeof v === 'string' ? v.length <= (k === 'qr' ? 600 : 60) : typeof v === 'number' || typeof v === 'boolean') p[k] = v
   }
   const { error } = await deps.rpc('bot_report_status', { p })
   return error ? json({ error: 'upstream_error' }, 502) : json({ ok: true })

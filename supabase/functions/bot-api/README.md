@@ -22,6 +22,11 @@ curl -i -H "Authorization: Bearer $POINTBOT_API_KEY" https://SEU-PROJETO.supabas
 curl -i -H "Authorization: Bearer $POINTBOT_API_KEY" -H 'If-None-Match: "p3-2026-11-13"' https://SEU-PROJETO.supabase.co/functions/v1/bot-api
 ```
 
+## Status e QR do WhatsApp
+`POST /bot-api/status` (mesma chave). Em `whatsapp_status: "waiting_qr"` o bot manda também `qr`: o texto puro do QR do Baileys.
+Envie na hora em que o QR mudar (o painel mostra cada QR por no máximo 60 s). Em qualquer outro estado o QR guardado é apagado.
+Só o Master lê o QR, em Configurações > WhatsApp (`get_bot_qr`).
+
 ## Cache e ETag
 O `ETag` é `"p<versão publicada>-<data de Aracaju>"`. Ele muda quando você **publica** e também **quando vira o dia**
 (à meia-noite de Aracaju eventos expiram). A Oracle deve guardar o último conteúdo + ETag e enviar `If-None-Match`:
